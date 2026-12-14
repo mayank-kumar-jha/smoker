@@ -1,14 +1,13 @@
 /* Professional-only brand reveal; never blocks content on failure. */
 (()=>{
  let skipIntro=false;try{skipIntro=sessionStorage.getItem('smokers-skip-intro')===location.pathname;if(skipIntro&&/\/(professionals|profesionales)\/?$/.test(location.pathname))sessionStorage.removeItem('smokers-skip-intro')}catch{}
-
-
+ let introSeen=false;try{introSeen=Boolean(sessionStorage.getItem('smokers-pro-intro-seen'))}catch{}
  const scriptBase=document.currentScript?.src?new URL('./assets/',document.currentScript.src).href:'/assets/';
  // This file runs in the head, before the first body paint.
  let motionAllowed=!matchMedia('(prefers-reduced-motion: reduce)').matches;
  try{motionAllowed &&=localStorage.getItem('smokers-motion')!=='off'}catch{}
- const boot=motionAllowed&&!skipIntro&&(window.SMOKERS_BOOT_MODE ? window.SMOKERS_BOOT_MODE==='profesional' : /\/(professionals|profesionales)\/?$/.test(location.pathname)||location.hash.startsWith('#profesional'));
- if(boot){document.documentElement.dataset.ssProBoot='true';try{sessionStorage.setItem('smokers-session-intro','seen')}catch{}}
+ const boot=motionAllowed&&!skipIntro&&!introSeen&&(window.SMOKERS_BOOT_MODE ? window.SMOKERS_BOOT_MODE==='profesional' : /\/(professionals|profesionales)\/?$/.test(location.pathname)||location.hash.startsWith('#profesional'));
+ if(boot)document.documentElement.dataset.ssProBoot='true';
  const bootDeadline=setTimeout(()=>{delete document.documentElement.dataset.ssProBoot},3000);
  let overlay=null,timer=0,release=0,locked=[],heroFlights=[];
  let heroRoot=null;
@@ -27,7 +26,8 @@
  const cancel=()=>{clearTimeout(timer);clearTimeout(release);overlay?.remove();overlay=null;delete html.dataset.ssProLoading;locked.forEach(el=>el.inert=false);locked=[];revealHero()};
  window.SMOKERS_PRO_INTRO_CANCEL=cancel;
  window.SMOKERS_PRO_INTRO=()=>{
-  cancel();if(skipIntro||!motionAllowed){skipIntro=false;delete html.dataset.ssProBoot;return}const root=document.getElementById('smokers-site');if(root?.dataset.mode!=='profesional')return;
+  cancel();if(skipIntro||introSeen||!motionAllowed){skipIntro=false;delete html.dataset.ssProBoot;return}const root=document.getElementById('smokers-site');if(root?.dataset.mode!=='profesional')return;
+  introSeen=true;try{sessionStorage.setItem('smokers-pro-intro-seen','true')}catch{}
   heroFlights.forEach(a=>a.cancel());heroFlights=[];heroRoot=root;root.dataset.proEntrance='waiting';
   delete html.dataset.ssLoading;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,13 +44,9 @@
   delete html.dataset.ssProBoot;clearTimeout(bootDeadline);
   locked=[...document.body.children].filter(el=>el!==overlay&&!el.inert&& !['SCRIPT','STYLE','LINK'].includes(el.tagName));locked.forEach(el=>el.inert=true);
   if(reduced){overlay.classList.add('ss-pro-load-reduced')}
-  const currentOverlay=overlay;
-  const assetsReady=Promise.all([document.fonts.ready,...[...root.querySelectorAll('.ss-b2b-fork,.ss-header img')].map(img=>img.decode().catch(()=>{}))]);
-  timer=setTimeout(async()=>{
-   await Promise.race([assetsReady,new Promise(resolve=>setTimeout(resolve,350))]);
-   if(overlay!==currentOverlay)return;
-   revealHero();overlay.classList.add('ss-pro-load-leave');release=setTimeout(cancel,reduced?0:300);
-  },reduced?0:5000);
+  timer=setTimeout(()=>{
+   revealHero();overlay.classList.add('ss-pro-load-leave');release=setTimeout(cancel,reduced?0:250);
+  },reduced?0:950);
  };
  const ready=()=>{if(document.getElementById('smokers-site')?.dataset.mode==='profesional')window.SMOKERS_PRO_INTRO()};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();

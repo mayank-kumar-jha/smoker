@@ -42,14 +42,9 @@ export default function ProChickenShowcase({lang='es',motion=true,assets={},proD
    host.dataset.scrollMotion='flow'
    ctx.add(()=>{
     const tl=gsap.timeline({paused:true,defaults:{ease:'none'}})
-    const track=host.querySelector<HTMLElement>('.ss-chicken-composition')!
     const cards=host.querySelectorAll<HTMLElement>('.ss-chicken-dish')
-    const hasMore=dishes.length>2
-    const overflow=hasMore?Math.max(0,track.scrollWidth-host.clientWidth+80):0
-    gsap.set(track,{x:0})
     gsap.set(cards,{autoAlpha:0,y:28,scale:.96})
     tl.to(cards,{autoAlpha:1,y:0,scale:1,duration:1.1,stagger:.18,ease:'power2.out'},0)
-    if(overflow>0)tl.to(track,{x:-overflow,duration:3.1,ease:'none'},.7)
     const trigger=ScrollTrigger.create({animation:tl,trigger:host,start:'top 85%',end:'top 15%',scrub:.65,invalidateOnRefresh:true})
     tl.progress(trigger.progress)
    })

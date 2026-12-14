@@ -21,6 +21,7 @@
     "test:refinements": "node tests/experience-refinements.cjs",
     "build:portable": "node build-site.cjs --portable",
     "build:wordpress": "node build-site.cjs --production && node scripts/build-wordpress.cjs",
+    "build:wordpress:local": "node build-site.cjs --production --local-wordpress && node scripts/build-wordpress.cjs --local-wordpress",
     "dev:wordpress": "node scripts/wordpress-local.mjs",
     "typecheck": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
     "test:wordpress": "node scripts/wordpress-local.mjs --test",

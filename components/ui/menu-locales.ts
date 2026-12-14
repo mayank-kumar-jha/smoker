@@ -3,7 +3,7 @@ export type MenuLanguage = 'en' | 'es' | 'ca'
 const bases = {en:'/en/at-home/menu/',es:'/es/en-casa/carta/',ca:'/ca/a-casa/carta/'}
 const translations = {
  es: [
-  ['Carrillada de','cerdo ahumada','carrillada-de-cerdo-ahumada','Carrillera marinada 12 horas, ahumada 4 horas con leña y cocinada a baja temperatura hasta que se deshace. Ni cuchillo.'],
+  ['Carrillera de','cerdo ahumada','carrillera-de-cerdo-ahumada','Carrillera marinada 12 horas, ahumada 4 horas con leña y cocinada a baja temperatura hasta que se deshace. Sin cuchillo.'],
   ['Pollo a las','especias','pollo-a-las-especias','Pollo marinado con nuestra mezcla de especias y ahumado con leña. Crujiente por fuera, jugoso por dentro.'],
   ['Pollo a las','hierbas','pollo-a-las-hierbas','Pollo marinado con hierbas mediterráneas, ahumado suave y asado lentamente. El favorito de cada día.'],
   ['Canelones de','carne','canelones-de-carne','Canelones de carne a la catalana, con bechamel y nuestro toque de humo. La receta de siempre, con nuestro método.'],
@@ -21,9 +21,9 @@ const translations = {
 }
 const slugs=['pork-cheek','spiced-chicken','herb-chicken','meat-cannelloni','smokers-salad','cheese-stuffed-eggplant']
 export const menuCopy={
- en:{dishes:'Dishes',choose:'Choose a dish',details:'View details',reheat:'How to reheat',overview:'Overview',ingredients:'Ingredients',order:'Order now',previous:'Previous dish',next:'Next dish',link:'Dish details',note:'Check the current ingredients and allergens on Glovo or Uber Eats before ordering.',meat:'Wood-smoked dishes',sides:'Salads & sides',vegetable:'Stuffed eggplant'},
- es:{dishes:'Platos',choose:'Elige un plato',details:'Ver detalles',reheat:'Cómo regenerar',overview:'Descripción',ingredients:'Ingredientes',order:'Pide ahora',previous:'Plato anterior',next:'Plato siguiente',link:'Enlace a este plato',note:'Consulta los ingredientes y alérgenos actualizados en Glovo o Uber Eats antes de pedir.',meat:'Platos ahumados con leña',sides:'Ensaladas y guarniciones',vegetable:'Berenjena rellena'},
- ca:{dishes:'Plats',choose:'Tria un plat',details:'Veure detalls',reheat:'Com regenerar',overview:'Descripció',ingredients:'Ingredients',order:'Demana ara',previous:'Plat anterior',next:'Plat següent',link:'Enllaç a aquest plat',note:'Consulta els ingredients i al·lèrgens actualitzats a Glovo o Uber Eats abans de demanar.',meat:'Plats fumats amb llenya',sides:'Amanides i guarnicions',vegetable:'Albergínia farcida'}
+ en:{dishes:'Dishes',choose:'Choose a dish',details:'View details',reheat:'The Smokers Way',overview:'Overview',ingredients:'Ingredients',order:'Order now',previous:'Previous dish',next:'Next dish',link:'Dish details',note:'Check the current ingredients and allergens on Glovo or Uber Eats before ordering.',meat:'Wood-smoked dishes',sides:'Salads & sides',vegetable:'Stuffed eggplant'},
+ es:{dishes:'Platos',choose:'Elige un plato',details:'Ver detalles',reheat:'El método Smokers',overview:'Descripción',ingredients:'Ingredientes',order:'Pide ahora',previous:'Plato anterior',next:'Plato siguiente',link:'Enlace a este plato',note:'Consulta los ingredientes y alérgenos actualizados en Glovo o Uber Eats antes de pedir.',meat:'Platos ahumados con leña',sides:'Ensaladas y guarniciones',vegetable:'Berenjena rellena'},
+ ca:{dishes:'Plats',choose:'Tria un plat',details:'Veure detalls',reheat:'El mètode Smokers',overview:'Descripció',ingredients:'Ingredients',order:'Demana ara',previous:'Plat anterior',next:'Plat següent',link:'Enllaç a aquest plat',note:'Consulta els ingredients i al·lèrgens actualitzats a Glovo o Uber Eats abans de demanar.',meat:'Plats fumats amb llenya',sides:'Amanides i guarnicions',vegetable:'Albergínia farcida'}
 }
 export function localizedDishes(lang:MenuLanguage){
  const copy=menuCopy[lang]

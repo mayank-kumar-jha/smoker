@@ -1,10 +1,9 @@
-#smokers-site .ss-chicken-showcase{position:relative;isolation:isolate;overflow:hidden;background:#180c06;min-height:480px;height:clamp(480px,65svh,640px);color:var(--cream);scroll-margin-top:0;display:flex;align-items:center}
+#smokers-site .ss-chicken-showcase{position:relative;isolation:isolate;overflow:hidden;background:#180c06;min-height:clamp(480px,65svh,640px);height:auto;color:var(--cream);scroll-margin-top:0;display:flex;align-items:center}
 #smokers-site .ss-chicken-bg{position:absolute;z-index:-2;inset:0;width:100%;height:100%;max-width:none;object-fit:fill;pointer-events:none}
 #smokers-site .ss-chicken-showcase:after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#180c062e,transparent 22%,transparent 78%,#180c0640)}
-#smokers-site .ss-chicken-composition{width:max-content;min-width:100%;margin:auto;padding:3vh 5vw;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:clamp(22px,2.8vw,40px)}
-#smokers-site .ss-chicken-composition[data-has-more=true]{justify-content:flex-start}
-#smokers-site .ss-chicken-dish{flex:0 0 auto;width:clamp(340px,42vw,580px);padding:clamp(30px,3.2vw,46px) clamp(24px,2.8vw,40px);border-radius:20px;background:linear-gradient(160deg,rgba(46,22,10,.76),rgba(19,9,4,.9));border:1px solid rgba(255,138,61,.48);box-shadow:0 18px 44px rgba(0,0,0,.42),0 0 24px rgba(255,115,29,.12),inset 0 1px 0 rgba(255,198,130,.3),inset 0 -1px 0 rgba(255,140,60,.22);text-align:center}
-#smokers-site .ss-chicken-copy{padding:0;position:relative;z-index:1}
+#smokers-site .ss-chicken-composition{box-sizing:border-box;width:100%;max-width:1400px;margin:auto;padding:3vh 5vw;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:clamp(16px,2.8vw,40px)}
+#smokers-site .ss-chicken-dish{box-sizing:border-box;min-width:0;width:100%;display:grid;grid-row:span 4;grid-template-rows:subgrid;padding:clamp(26px,3vw,42px) clamp(20px,2.5vw,36px);border-radius:20px;background:linear-gradient(160deg,rgba(46,22,10,.76),rgba(19,9,4,.9));border:1px solid rgba(255,138,61,.48);box-shadow:0 18px 44px rgba(0,0,0,.42),0 0 24px rgba(255,115,29,.12),inset 0 1px 0 rgba(255,198,130,.3),inset 0 -1px 0 rgba(255,140,60,.22);text-align:center}
+#smokers-site .ss-chicken-copy{display:contents}
 #smokers-site .ss-chicken-kicker{font:700 clamp(11px,.9vw,13px)/1.4 var(--ui);letter-spacing:.24em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:18px;margin:0 0 14px;color:#f4e6d6}
 #smokers-site .ss-chicken-kicker:before,#smokers-site .ss-chicken-kicker:after{content:'';display:block;width:54px;height:1px;background:var(--orange);flex-shrink:1}
 #smokers-site .ss-chicken-copy h2{font:bold clamp(34px,3.5vw,56px)/1.06 Georgia,serif;letter-spacing:-.03em;margin:0 0 14px;text-wrap:balance;color:#fff2e2}
@@ -20,15 +19,28 @@
 @media(max-width:1024px){
  #smokers-site .ss-chicken-showcase{height:auto;min-height:0;padding:48px 0;display:block}
  #smokers-site .ss-chicken-bg{object-fit:cover}
- #smokers-site .ss-chicken-composition{width:100%;min-width:0;padding:8px 6vw 16px;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#ff5b00 #24130a}
- #smokers-site .ss-chicken-dish{width:min(84vw,430px);scroll-snap-align:center;padding:28px 20px}
+ #smokers-site .ss-chicken-composition{padding:8px 4vw 16px;gap:16px}
+ #smokers-site .ss-chicken-dish{padding:24px 18px}
  #smokers-site .ss-chicken-kicker{font-size:11px;gap:12px}
  #smokers-site .ss-chicken-kicker:before,#smokers-site .ss-chicken-kicker:after{width:30px}
  #smokers-site .ss-chicken-copy h2{font-size:clamp(28px,6.8vw,42px);margin-bottom:10px}
  #smokers-site .ss-chicken-description{font-size:14px;line-height:1.45}
  #smokers-site .ss-chicken-facts{margin-top:20px}
- #smokers-site .ss-chicken-facts li{padding:0 8px;font-size:11px;gap:5px;flex-direction:column;flex:1}
+ #smokers-site .ss-chicken-facts li{padding:0 6px;font-size:11px;gap:5px;flex-direction:column;flex:1;min-width:0}
  #smokers-site .ss-chicken-facts svg{width:22px;height:22px}
+}
+@media(max-width:600px){
+ #smokers-site .ss-chicken-showcase{padding:24px 0}
+ #smokers-site .ss-chicken-composition{padding:0 12px;gap:10px}
+ #smokers-site .ss-chicken-dish{padding:20px 10px;border-radius:14px}
+ #smokers-site .ss-chicken-kicker{font-size:11px;letter-spacing:.1em;gap:6px;margin-bottom:10px}
+ #smokers-site .ss-chicken-kicker:before,#smokers-site .ss-chicken-kicker:after{width:12px}
+ #smokers-site .ss-chicken-copy h2{font-size:clamp(21px,5.4vw,30px);overflow-wrap:anywhere}
+ #smokers-site .ss-chicken-copy h2 em{display:block}
+ #smokers-site .ss-chicken-description{font-size:12px;line-height:1.4}
+ #smokers-site .ss-chicken-facts{margin-top:16px;display:grid;grid-auto-rows:minmax(22px,auto);gap:8px;text-align:left}
+ #smokers-site .ss-chicken-facts li{flex-direction:row;justify-content:flex-start;padding:0;border:0;min-height:0;font-size:11px}
+ #smokers-site .ss-chicken-facts svg{width:18px;height:18px}
 }
 
 #smokers-site [data-pro-pending] .ss-chicken-composition{visibility:hidden}

@@ -2,6 +2,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 (async()=>{
  const base=process.env.QA_BASE||'http://127.0.0.1:4173',browser=await chromium.launch({channel:process.env.CI?undefined:'chrome',headless:true});const errors=[],metrics={};
  const page=await browser.newPage({reducedMotion:'reduce'});page.on('pageerror',e=>errors.push(e.message));
+ for(const lang of ['en','es','ca']){
+  const url=`${base}/assets/smokers-horeca-2027-${lang}.pdf`;
+  const response=await page.request.head(url);
+  assert.equal(response.status(),200,url);
+  assert.equal(response.headers()['content-type'],'application/pdf',url);
+ }
  for(const width of [320,360,390,430,768,1440]){
   await page.setViewportSize({width,height:900});
   for(const [lang,home,pro,contact]of [['en','at-home','professionals','contact'],['es','en-casa','profesionales','contacto'],['ca','a-casa','professionals','contacte']])for(const route of [home,pro,contact,'blog']){

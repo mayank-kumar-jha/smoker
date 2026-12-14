@@ -484,7 +484,7 @@ export function DishOrbitCarousel({
             <div key={i} ref={(el) => { heads.current[i] = el }} className="dsh-hd" style={{visibility:i===firstIndex?"visible":"hidden"}} aria-hidden={i !== index}>
               <p className="dsh-eye">{d.eyebrow ?? "#" + (i + 1) + " Most loved dish"}</p>
               <h2 style={{ margin: 0, font: "inherit" }}>
-                <span className="dsh-t1" data-long-title={d.title.length > 12 ? true : undefined} style={{ fontSize: fitSize(d.title.length, 48, 320, 0.82) + "px" }}>{d.title}</span>
+                <span className="dsh-t1" data-long-title={d.title.length > 12 ? true : undefined} style={{ fontSize: fitSize(d.title.length, 48, 320, 0.82) + "px" }}>{d.title}{' '}</span>
                 <span className="dsh-t2" data-long-title={d.subtitle.length > 12 ? true : undefined} style={{ fontSize: fitSize(d.subtitle.length, 56, 320, 0.86) + "px" }}>{d.subtitle}</span>
               </h2>
             </div>
@@ -509,7 +509,7 @@ export function DishOrbitCarousel({
                 </div>
                 </div>
                 <p className="dsh-desc">{d.description}</p>
-                <div className="dsh-react"><button type="button" className="dsh-btn dsh-like" tabIndex={i === index ? 0 : -1} onClick={() => onOrder?.(d, i)}>{copy.order} <span aria-hidden="true">→</span></button></div>
+                <div className="dsh-react"><button type="button" className="dsh-btn dsh-like" tabIndex={i === index ? 0 : -1} onClick={() => onOrder?.(d, i)}>{copy.order}</button></div>
               </div>
             ))}
           </div>
@@ -519,6 +519,7 @@ export function DishOrbitCarousel({
           <button type="button" className="dsh-btn dsh-arrow" aria-label={copy.previous} onClick={() => step(-1)}>
             <svg viewBox="0 0 12 16" aria-hidden="true"><path d="M11 0v16L0 8z" /></svg>
           </button>
+          <span className="dsh-mobile-count" aria-live="polite">{index + 1} / {n}</span>
           <div className="dsh-win">
             <div className="dsh-track" style={{ transform: "translateX(" + -start * ITEM + "px)" }}>
               {dishes.map((d, i) => (

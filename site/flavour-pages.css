@@ -19,3 +19,19 @@
 
 #smokers-site[data-mode=flavour] .ss-pro-flat-header{background:#f7f2e9;color:#27170e}
 #smokers-site[data-mode=flavour] .ss-pro-flat-header .ss-logo-word{filter:none}
+
+#smokers-site .ss-flavour-draft-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 28px}
+#smokers-site .ss-flavour-draft-nav a{text-decoration:underline;text-underline-offset:3px}
+#smokers-site .ss-flavour-draft-hero{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(24px,5vw,64px);padding:clamp(40px,7vw,100px) 6%;text-align:center}
+#smokers-site .ss-flavour-draft-hero h1{max-width:16ch;font-size:clamp(38px,6vw,82px);line-height:1.1}
+#smokers-site .ss-flavour-draft-hero img{width:min(100%,350px);height:auto;border-radius:24px}
+#smokers-site .ss-flavour-information,#smokers-site .ss-flavour-directory{max-width:1120px;margin:auto;padding:clamp(42px,6vw,80px) clamp(24px,4vw,40px);color:#2a160b;scroll-margin-top:5rem}
+#smokers-site .ss-flavour-information h2,#smokers-site .ss-flavour-directory h2{font-size:clamp(28px,4vw,48px);margin-bottom:16px}
+#smokers-site .ss-flavour-information .ss-flavour-story{padding:24px 0 0;gap:18px}
+#smokers-site .ss-flavour-information article{padding:clamp(18px,3vw,30px);border:1px solid #dfc2ad;border-radius:18px;background:#fff7ed}
+#smokers-site .ss-flavour-information .ss-flavour-description{grid-column:1/-1}
+#smokers-site .ss-flavour-information h3{font-size:clamp(23px,3vw,32px);margin-bottom:12px}
+#smokers-site .ss-flavour-information h4{font:700 16px/1.5 Archivo,Arial,sans-serif;margin:20px 0 5px}
+#smokers-site .ss-flavour-warning{padding:16px 20px;border-inline-start:4px solid #a8380b;background:#f5d3bc}
+#smokers-site .ss-flavour-directory ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;padding:0;margin:24px 0 0;list-style:none}
+#smokers-site .ss-flavour-directory a{display:block;padding:14px 16px;border:1px solid #dfc2ad;border-radius:12px;background:#fff7ed;color:#2a160b;text-underline-offset:3px}

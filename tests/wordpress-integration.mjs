@@ -19,8 +19,8 @@ export async function testWordPress(server){
   await page.goto(base+'/en/at-home/');assert.equal(await page.locator('.ss-flat-description').innerText(),'WordPress editing verified');
   const nojs=await browser.newPage({javaScriptEnabled:false});await nojs.goto(base+'/en/at-home/');assert.match(await nojs.locator('.ss-flat-description').innerText(),/WordPress editing verified/);await nojs.close();
   await admin('text',source);await page.locator('.smokers-field textarea').first().fill(original);await save();checks.push('Admin text save, server-rendered output, no-JS content and HTML escaping');
-  for(const route of ['/es/en-casa/','/ca/a-casa/','/en/at-home/']){await page.goto(base+route);assert.equal(await page.locator('#ss-pedir + #ss-gallery').count(),1);assert.equal(await page.locator('#ss-gallery img').count(),4);}
-  checks.push('Gallery follows ordering in all three languages');
+  for(const route of ['/es/en-casa/','/ca/a-casa/','/en/at-home/']){await page.goto(base+route);assert.equal(await page.locator('#ss-pedir + #ss-gallery').count(),1);assert.equal(await page.locator('#ss-gallery .pl-card img').count(),6);}
+  checks.push('Six server-rendered polaroids follow ordering in all three languages');
   const dish='Pork cheek marinated 12 hours, smoked 4 hours over wood and slow-cooked until it falls apart. No knife needed.';
   await admin('text',dish);const dishField=page.locator('.smokers-field textarea').filter({hasText:/.*/}).first();const oldDish=await dishField.inputValue();await dishField.fill('Edited dish content remains after React hydration.');await save();
   await page.goto(base+'/en/at-home/');await page.locator('.dsh-card').scrollIntoViewIfNeeded();await page.waitForTimeout(400);assert.equal(await page.locator('.dsh-body[aria-hidden=false] .dsh-desc').innerText(),'Edited dish content remains after React hydration.');

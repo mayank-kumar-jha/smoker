@@ -11,6 +11,7 @@ Read [the phase 1 handover and installation guide](docs/wordpress-phase1.md).
 - Built ZIPs: `output/smokers-theme.zip` and `output/smokers-content.zip`
 - Static preview: `npm run dev` → http://127.0.0.1:4173/en/at-home/
 - Local WordPress: `npm run dev:wordpress` → http://127.0.0.1:9400/
+- Local WordPress with the draft dish records: run `npm run build:wordpress:local` before starting WordPress. For an existing instance, use **Smokers → Email & setup → Create missing Smokers pages** to register the additional flavour URLs.
 
 There are 39 indexable pages: five core pages plus eight dedicated dish pages in each of Spanish, Catalan and English. A separate 404 template brings the generated total to 40.
 

@@ -4,7 +4,8 @@ const {execFileSync}=require('node:child_process');
 execFileSync(process.execPath,['scripts/build-orbit.cjs'],{stdio:'inherit'});
 const settings=JSON.parse(fs.readFileSync('seo/settings.json','utf8'));
 const production=process.argv.includes('--production');
-const dir=process.env.SMOKERS_OUTPUT||(production?'output/production-site':'output/full-site');
+const localWordPress=process.argv.includes('--local-wordpress');
+const dir=localWordPress?'output/wordpress-local-site':process.env.SMOKERS_OUTPUT||(production?'output/production-site':'output/full-site');
 const origin=settings.origin.replace(/\/$/,'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const json=s=>JSON.stringify(s).replace(/</g,'\\u003c');
@@ -15,7 +16,8 @@ const outputRoot=path.resolve(dir);
 function cleanHTML(folder){for(const entry of fs.readdirSync(folder,{withFileTypes:true})){const file=path.resolve(folder,entry.name);if(!file.startsWith(outputRoot+path.sep))throw Error('Output path escaped');if(entry.isDirectory())cleanHTML(file);else if(entry.name.endsWith('.html'))fs.unlinkSync(file)}}
 cleanHTML(outputRoot);
 const files=new Set(['display.woff2','condensed-0.woff2','archivo-400.woff2','archivo-600.woff2','archivo-700.woff2','Archivo-OFL.txt','smokers-logo-orange.png','smokers-loader-logo.png','smokers-intro.mp4','logo-smoke.webp','Bevan-OFL.txt','barlowcondensed-OFL.txt','favicon.svg','apple-touch-icon.png','og-smokers.jpg','hero-texture.webp',...Object.keys(media),...Object.values(media).flat().map(v=>v.file)]);
-for(const f of ['kreo-digital-white.svg','smokers-horeca-2027-en.pdf','smokers-horeca-2027-es.pdf','smokers-horeca-2027-ca.pdf'])files.add(f);
+const catalogueFiles=['en','es','ca'].map(lang=>`smokers-horeca-2027-${lang}.pdf`);
+for(const f of ['kreo-digital-white.svg',...catalogueFiles])files.add(f);
 files.add('menu-tabletop.webp');
 files.add('b2c-reference-clean-v8.png');
 files.add('b2c-hero-refined-v9.webp');
@@ -52,17 +54,18 @@ const sandbox={window:{SMOKERS_BUILD:true},document:{getElementById:()=>root,doc
 vm.createContext(sandbox);
 for(const file of ['data.js','routes.js','hub.js','pages.js','home-hero.js','flavour-pages.js','method-page.js','brand-fire.js','b2c-scroll.js','orbit-menu-markup.js','pro-showcase-markup.js','app.js'])vm.runInContext(fs.readFileSync('site/'+file,'utf8'),sandbox);
 const w=sandbox.window,langs=['es','ca','en'];
+if(localWordPress)require('./scripts/local-dish-menu.cjs')(w);
 const route=(p,l=p.lang)=>p.flavour!==undefined?w.SMOKERS_MENU_PAGES[l][p.flavour].href:p.mode==='product'?w.SMOKERS_ROUTES[l].products+w.SMOKERS_PRODUCT_SLUGS[l][p.product]+'/':w.SMOKERS_ROUTES[l][p.mode]||w.SMOKERS_ROUTES[l].inicio;
 const pages=[];
 for(const lang of langs)for(const mode of ['casa','profesional','method','contact','blog','privacy'])pages.push({lang,mode,path:route({lang,mode})});
-for(const lang of langs)for(let flavour=0;flavour<w.SMOKERS_MENU_PAGES[lang].length;flavour++)pages.push({lang,mode:'flavour',flavour,path:route({lang,flavour})});
+for(const lang of langs)for(const [flavour,dish]of w.SMOKERS_MENU_PAGES[lang].entries())pages.push({lang,mode:'flavour',flavour,path:route({lang,flavour}),draftDish:dish.draftDish});
 pages.push({lang:'es',mode:'404',path:'/404.html',noindex:true});
 function responsiveImages(html){return html.replace(/<img\b[^>]*>/g,tag=>{
  const name=tag.match(/src="\/assets\/([^"]+)"/)?.[1],variants=media[name];if(!variants)return tag;
  const small=/alt=""/.test(tag),best=variants.at(-1);
- tag=tag.replace(/\s(?:width|height)="[^"]*"/g,'').replace(`src="/assets/${name}"`,`src="/assets/${best.file}"`);
+ tag=tag.replace(/\s(?:width|height|decoding)="[^"]*"/g,'').replace(`src="/assets/${name}"`,`src="/assets/${best.file}"`);
  const sizes=/ss-flat-wallpaper/.test(tag)?'100vw':/ss-home-scene|ss-gate-image|ss-pro-wallpaper/.test(tag)?'100vw':/ss-orbit-image/.test(tag)?'(max-width: 800px) 12vw, 7vw':/ss-center-image/.test(tag)?'(max-width: 800px) 40vw, 22vw':small?'(max-width: 800px) 40vw, 20vw':'(max-width: 800px) 88vw, 45vw';
- return tag.replace(/>$/,` width="${best.width}" height="${best.height}" srcset="${variants.map(v=>`/assets/${v.file} ${v.width}w`).join(', ')}" sizes="${sizes}" decoding="async">`)
+ return tag.replace(/\/?>$/,` width="${best.width}" height="${best.height}" srcset="${variants.map(v=>`/assets/${v.file} ${v.width}w`).join(', ')}" sizes="${sizes}" decoding="async">`)
  })}
 function metadata(p){
  const localized=settings.metadata[p.lang];
@@ -77,7 +80,7 @@ function graph(p,meta){
  const g=[{'@type':'LocalBusiness','@id':brand,name:b.name,legalName:b.legalName,url:origin+'/',email:b.email,telephone:b.telephone,image:origin+'/assets/og-smokers.jpg',address:{'@type':'PostalAddress',streetAddress:b.streetAddress,addressLocality:b.addressLocality,addressRegion:b.addressRegion,postalCode:b.postalCode,addressCountry:b.addressCountry}}, {'@type':'WebSite','@id':origin+'/#website',url:origin+'/',name:'Smokers',publisher:{'@id':brand},inLanguage:langs}, {'@type':p.mode==='contact'?'ContactPage':p.mode==='about'?'AboutPage':'WebPage','@id':id+'#page',url:id,name:meta.title,description:meta.description,inLanguage:p.lang,isPartOf:{'@id':origin+'/#website'},about:{'@id':brand}}];
  if(p.flavour!==undefined){
   const d=w.SMOKERS_MENU_PAGES[p.lang][p.flavour];
-  g.push({'@type':'MenuItem','@id':id+'#dish',name:d.label,description:d.description,url:id,image:origin+d.image});
+  g.push({'@type':'MenuItem','@id':id+'#dish',name:d.label,description:d.description,url:id,...(d.image?{image:origin+d.image}:{})});
   g.push({'@type':'BreadcrumbList',itemListElement:[['Smokers',origin+w.SMOKERS_ROUTES[p.lang].casa],[w.SMOKERS_COPY[p.lang].menu,origin+w.SMOKERS_ROUTES[p.lang].casa+'#ss-carta'],[d.label,id]].map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))});
  }
  if(p.mode==='product'){
@@ -99,7 +102,7 @@ for(const p of pages){
 <html lang="${p.lang}"><head>
 <meta charset="utf-8"><script src="/pro-loader.js"></script><script src="/loader.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#120d0a">
 <title>${esc(meta.title)}</title><meta name="description" content="${esc(meta.description)}">
-<meta name="robots" content="${production&&!p.noindex?'index,follow,max-image-preview:large':'noindex,follow'}">
+<meta name="robots" content="${production&&!localWordPress&&!p.noindex?'index,follow,max-image-preview:large':'noindex,follow'}">
 <link rel="canonical" href="${canonical}">${alternates}
 <meta property="og:type" content="website"><meta property="og:site_name" content="Smokers"><meta property="og:locale" content="${locale}"><meta property="og:title" content="${esc(meta.title)}"><meta property="og:description" content="${esc(meta.description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${origin}/assets/og-smokers.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Smokers · Badalona">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(meta.title)}"><meta name="twitter:description" content="${esc(meta.description)}"><meta name="twitter:image" content="${origin}/assets/og-smokers.jpg">
@@ -112,21 +115,26 @@ for(const p of pages){
 }
 // Remove unreferenced release media. Sources remain intact for future design work.
 const releaseText=pages.map(p=>fs.readFileSync(dir+(p.path.endsWith('/')?p.path+'index.html':p.path),'utf8')).join('\n')+css+['data.js','app.js','home-hero.js','pages.js','orbit-menu.js','pro-showcase.js','loader.js'].map(f=>fs.readFileSync('site/'+f,'utf8')).join('\n');
-for(const file of fs.readdirSync(dir+'/assets'))if(!file.endsWith('.txt')&&!releaseText.includes(file))fs.unlinkSync(dir+'/assets/'+file);
+// Catalogue links are inserted after the request form succeeds.
+for(const file of fs.readdirSync(dir+'/assets'))if(!file.endsWith('.txt')&&!catalogueFiles.includes(file)&&!releaseText.includes(file))fs.unlinkSync(dir+'/assets/'+file);
 // Static-host fallback for the retired audience chooser. Server hosts use 301s.
 for(const [legacy,target] of [['/','/es/en-casa/'],...langs.map(lang=>['/'+lang+'/',w.SMOKERS_ROUTES[lang].casa])]){
  const lang=legacy==='/'?'es':legacy.split('/')[1],filename=dir+legacy+'index.html';fs.mkdirSync(path.dirname(filename),{recursive:true});
  fs.writeFileSync(filename,`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url=${target}"><link rel="canonical" href="${origin+target}"><title>Smokers</title></head><body><a href="${target}">${esc(w.SMOKERS_COPY[lang].home)} →</a></body></html>`);
 }
-const indexable=pages.filter(p=>!p.noindex);
+const indexable=pages.filter(p=>!localWordPress&&!p.noindex);
 const sitemap=production?indexable:[];
 fs.writeFileSync(dir+'/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+sitemap.map(p=>`<url><loc>${esc(origin+p.path)}</loc></url>`).join('')+'</urlset>');
 fs.writeFileSync(dir+'/robots.txt',`User-agent: *\nAllow: /\nDisallow: /wp-admin/\nDisallow: /wp-login.php\nDisallow: /?s=\nSitemap: ${origin}/sitemap.xml\n`);
-fs.writeFileSync(dir+'/build-info.json',JSON.stringify({environment:production?'production':'staging',origin,indexableCount:production?indexable.length:0,pages:pages.map(p=>({path:p.path,mode:p.mode,lang:p.lang,flavour:p.flavour,noindex:!production||!!p.noindex}))},null,2));
+fs.writeFileSync(dir+'/build-info.json',JSON.stringify({environment:production?'production':'staging',origin,indexableCount:production?indexable.length:0,pages:pages.map(p=>({path:p.path,mode:p.mode,lang:p.lang,flavour:p.flavour,noindex:!production||localWordPress||!!p.noindex}))},null,2));
 const redirects=Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync('seo/redirects.json','utf8'))).filter(([,to])=>pages.some(p=>p.path===to.split('#')[0])));
 fs.writeFileSync(dir+'/redirects.json',JSON.stringify(redirects,null,2));
 fs.writeFileSync(dir+'/_redirects',Object.entries(redirects).map(([from,to])=>`${from} ${to} 301`).join('\n')+'\n');
-const csp="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self' mailto:";
+// Netlify injects its Powered by Netlify badge into staging as a srcdoc iframe.
+// Permit only the observed badge script, not arbitrary inline scripts. Production
+// builds do not include the hosting-specific exception.
+const badgeHash=production?'':" 'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw='";
+const csp=`default-src 'self'; script-src 'self'${badgeHash}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self' mailto:`;
 fs.writeFileSync(dir+'/_headers',`/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Content-Security-Policy: ${csp}\n${production?'':'  X-Robots-Tag: noindex, follow\n'}\n`);
 if(process.argv.includes('--portable')){
 // Portable preview and Elementor demo. SEO production delivery uses the real URL files above.

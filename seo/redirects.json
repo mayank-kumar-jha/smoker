@@ -31,5 +31,7 @@
   "/": "/es/en-casa/",
   "/es/": "/es/en-casa/",
   "/en/": "/en/at-home/",
-  "/ca/": "/ca/a-casa/"
+  "/ca/": "/ca/a-casa/",
+  "/es/en-casa/carta/carrillada-de-cerdo-ahumada/": "/es/en-casa/carta/carrillera-de-cerdo-ahumada/",
+  "/es/productos/carrillada-de-cerdo-ahumada/": "/es/productos/carrillera-de-cerdo-ahumada/"
 }

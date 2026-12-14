@@ -90,17 +90,17 @@ html:not([data-ss-loading]) #smokers-site .ss-intro-stage{opacity:0;transition:n
 @keyframes ss-fire-in{to{opacity:1}}@keyframes ss-fire-flicker{from{transform:scale(.92,.85) rotate(-3deg)}to{transform:scale(1.04,1.08) rotate(3deg)}}
 @keyframes ss-ember{0%{opacity:0;transform:translateY(8px)}25%{opacity:.8}100%{opacity:0;transform:translateY(-30px)}}
 
-/* Slower mark reveal and sequential flame entrances. */
-#smokers-site .ss-intro-symbol{animation-duration:1.4s}
-#smokers-site .ss-intro-word{animation-delay:1.35s}
+/* Fit the mark and sequential flames into the opening beat. */
+#smokers-site .ss-intro-symbol{animation-duration:.45s;animation-delay:.05s}
+#smokers-site .ss-intro-word{animation-duration:.25s;animation-delay:.4s}
 #smokers-site .ss-intro-flames{opacity:1;animation:none}
 #smokers-site .ss-intro-flames svg{opacity:0;animation:ss-flame-appear .35s ease-out forwards,ss-fire-flicker .65s ease-in-out infinite alternate}
-#smokers-site .ss-intro-flames svg:nth-child(1){animation-delay:.3s,.65s}
-#smokers-site .ss-intro-flames svg:nth-child(2){animation-delay:.5s,.85s}
-#smokers-site .ss-intro-flames svg:nth-child(3){animation-delay:.7s,1.05s}
-#smokers-site .ss-intro-flames svg:nth-child(4){animation-delay:.9s,1.25s}
-#smokers-site .ss-intro-flames svg:nth-child(5){animation-delay:1.1s,1.45s}
-#smokers-site .ss-intro-caption{animation-delay:1.7s}
+#smokers-site .ss-intro-flames svg:nth-child(1){animation-delay:.08s,.43s}
+#smokers-site .ss-intro-flames svg:nth-child(2){animation-delay:.18s,.53s}
+#smokers-site .ss-intro-flames svg:nth-child(3){animation-delay:.28s,.63s}
+#smokers-site .ss-intro-flames svg:nth-child(4){animation-delay:.38s,.73s}
+#smokers-site .ss-intro-flames svg:nth-child(5){animation-delay:.48s,.83s}
+#smokers-site .ss-intro-caption{animation-duration:.25s;animation-delay:.6s}
 @keyframes ss-flame-appear{to{opacity:1}}
 
 /* Keep the two brand pieces visible while they settle into the header. */

@@ -1,5 +1,6 @@
-import {createRoot, type Root} from 'react-dom/client'
-import PolaroidLineCarousel, {type Slide} from './ui/polaroid-line-carousel'
+import {createRoot, hydrateRoot, type Root} from 'react-dom/client'
+import Gallery from './gallery'
+import type {Slide} from './ui/polaroid-line-carousel'
 
 let mounted:{host:HTMLElement;root:Root;cleanup:()=>void}|undefined
 
@@ -8,22 +9,26 @@ window.SMOKERS_MOUNT_GALLERY=(scope:HTMLElement)=>{
  if(!host){mounted?.cleanup();mounted?.root.unmount();mounted=undefined;return}
  if(mounted?.host===host)return
  mounted?.cleanup();mounted?.root.unmount()
- const slides:Slide[]=[...host.querySelectorAll('figure')].map(figure=>{
-  const img=figure.querySelector('img')
-  return {image:img?.currentSrc||img?.src,title:figure.querySelector('figcaption')?.textContent||'',alt:img?.alt||''}
+ const hasMarkup=!!host.querySelector('.pl-root')
+ const slides:Slide[]=[...host.querySelectorAll(hasMarkup?'.pl-card':'figure')].map(card=>{
+  const img=card.querySelector('img')
+  return {
+   image:img?.getAttribute('src')??undefined, srcSet:img?.getAttribute('srcset')??undefined,
+   sizes:img?.getAttribute('sizes')??undefined, width:img?.getAttribute('width')??undefined,
+   height:img?.getAttribute('height')??undefined,
+   decoding:(img?.getAttribute('decoding')??undefined) as Slide['decoding'],
+   title:card.querySelector('.pl-note, figcaption')?.textContent||'', alt:img?.alt||'',
+  }
  })
  if(!slides.length)return
  const lang=scope.lang==='es'?'es':scope.lang==='ca'?'ca':'en'
- const labels={
-  en:{region:'Smokers food gallery',previous:'Previous photo',next:'Next photo',position:(i:number,n:number,title:string)=>`Photo ${i} of ${n}: ${title}`},
-  es:{region:'Galería de platos Smokers',previous:'Foto anterior',next:'Foto siguiente',position:(i:number,n:number,title:string)=>`Foto ${i} de ${n}: ${title}`},
-  ca:{region:'Galeria de plats Smokers',previous:'Foto anterior',next:'Foto següent',position:(i:number,n:number,title:string)=>`Foto ${i} de ${n}: ${title}`}
- }[lang]
- const root=createRoot(host),reduced=matchMedia('(prefers-reduced-motion: reduce)')
- const render=()=>{const motion=scope.dataset.motion!=='off'&&!reduced.matches;root.render(<PolaroidLineCarousel slides={slides} height="100%" cardWidth={340} sag={24} swing={motion?0.65:0} autoplay={motion?5500:0} background="transparent" ink="#3e1d0d" string="#9b6945" ariaLabel={labels.region} previousLabel={labels.previous} nextLabel={labels.next} positionLabel={labels.position}/>)}
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const view=()=> <Gallery slides={slides} lang={lang} motion={scope.dataset.motion!=='off'&&!reduced.matches}/>
+ const root=hasMarkup?hydrateRoot(host,view()):createRoot(host)
+ const render=()=>root.render(view())
  reduced.addEventListener('change',render);scope.addEventListener('smokers:motion',render)
  mounted={host,root,cleanup:()=>{reduced.removeEventListener('change',render);scope.removeEventListener('smokers:motion',render)}}
- render()
+ if(!hasMarkup)render()
 }
 
 declare global {interface Window {SMOKERS_MOUNT_GALLERY:(scope:HTMLElement)=>void}}

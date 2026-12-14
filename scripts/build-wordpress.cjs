@@ -1,10 +1,13 @@
 /* Build installable WordPress packages from the same tested HTML/React source. */
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),vm=require('node:vm');
 const {JSDOM}=require('jsdom');
-const release='output/production-site',theme='wordpress/smokers-theme',plugin='wordpress/smokers-content';
+const local=process.argv.includes('--local-wordpress');
+const release=local?'output/wordpress-local-site':'output/production-site';
+const theme='wordpress/smokers-theme',plugin='wordpress/smokers-content';
+const data=plugin+'/data'+(local?'/local':'');
 const info=JSON.parse(fs.readFileSync(release+'/build-info.json'));
 if(info.environment!=='production')throw Error('Build production first');
-fs.mkdirSync(theme+'/dist',{recursive:true});fs.mkdirSync(plugin+'/data',{recursive:true});
+fs.mkdirSync(theme+'/dist',{recursive:true});fs.mkdirSync(data,{recursive:true});
 const key=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,20);
 const manifest={formCopy:JSON.parse(fs.readFileSync('site/form-copy.json')),dishes:require(path.resolve('output/.orbit-render.cjs')).menuPages,version:1,origin:info.origin,pages:{},text:{es:{},ca:{},en:{}},links:{},images:{},redirects:JSON.parse(fs.readFileSync('seo/redirects.json'))};
 manifest.legacyKeys={};
@@ -63,16 +66,16 @@ for(const [original,variants]of Object.entries(JSON.parse(fs.readFileSync('site/
  manifest.images[original]={groups,defaultFile:present.at(-1).file};
 }
 for(const name of Object.keys(manifest.images))if(name.startsWith('orbit-v2-')&&name.endsWith('-thumb.webp')){manifest.mediaAliases[name]=name.replace('-thumb.webp','.webp');delete manifest.images[name]}
-fs.writeFileSync(plugin+'/data/manifest.json',JSON.stringify(manifest));
+fs.writeFileSync(data+'/manifest.json',JSON.stringify(manifest));
 // Keep all page HTML out of the common request manifest. Load just one template.
 manifest.build=key(['styles.css','styles-casa.css','styles-profesional.css','styles-support.css'].map(name=>fs.readFileSync(release+'/'+name,'utf8')).join('\n')+JSON.stringify(manifest)+['smokers-content.php','frontend.php','media.php','runtime.js'].map(name=>fs.readFileSync(plugin+'/'+name,'utf8')).join('\n'));
 manifest.mediaWidths={};
 for(const variants of Object.values(JSON.parse(fs.readFileSync('site/media.json'))))for(const v of variants)manifest.mediaWidths[v.file]=v.width;
 const index={...manifest,pages:{}};
-fs.mkdirSync(plugin+'/data/templates',{recursive:true});
+fs.mkdirSync(data+'/templates',{recursive:true});
 for(const [route,page]of Object.entries(manifest.pages)){
- const htmlFile='templates/'+key(route)+'.html';fs.writeFileSync(plugin+'/data/'+htmlFile,page.html);
+ const htmlFile='templates/'+key(route)+'.html';fs.writeFileSync(data+'/'+htmlFile,page.html);
  index.pages[route]={...page,htmlFile};delete index.pages[route].html;
 }
-fs.writeFileSync(plugin+'/data/index.json',JSON.stringify(index));
+fs.writeFileSync(data+'/index.json',JSON.stringify(index));
 console.log('WordPress:',Object.keys(manifest.pages).length,'templates;',Object.fromEntries(Object.entries(manifest.text).map(([l,v])=>[l,Object.keys(v).length])),'text fields;',Object.keys(manifest.images).length,'media fields.');

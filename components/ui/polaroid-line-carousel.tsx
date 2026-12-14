@@ -17,6 +17,11 @@ export type LandPalette = "dawn" | "alpine" | "dusk" | "mist"
 
 export type Slide = {
   image?: string
+  srcSet?: string
+  sizes?: string
+  width?: string
+  height?: string
+  decoding?: React.ImgHTMLAttributes<HTMLImageElement>['decoding']
   title?: string
   caption?: string
   alt?: string
@@ -47,7 +52,7 @@ export type PolaroidLineCarouselProps = {
   ariaLabel?: string
   previousLabel?: string
   nextLabel?: string
-  positionLabel?: (current: number, total: number, title: string) => string
+  positionLabel?: (current: number, total: number, title: string) => React.ReactNode
 }
 
 // #region logic
@@ -235,12 +240,14 @@ function useSlideImages(slides: Slide[]): string[] {
 }
 
 const PL_CSS = [
-  ".pl-root{position:relative;width:100%;overflow:hidden;background:var(--pl-bg);color:var(--pl-ink);user-select:none;-webkit-user-select:none;touch-action:pan-y;outline:none;cursor:grab}",
+  ".pl-root{position:relative;width:100%;container-type:size;overflow:hidden;background:var(--pl-bg);color:var(--pl-ink);user-select:none;-webkit-user-select:none;touch-action:pan-y;outline:none;cursor:grab}",
   ".pl-root[data-drag='1']{cursor:grabbing}",
   ".pl-root:focus-visible{box-shadow:inset 0 0 0 2px var(--pl-ink)}",
-  ".pl-track{position:absolute;inset:0}",
-  ".pl-string{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}",
-  ".pl-card{position:absolute;left:0;top:0;width:var(--pl-cw);transform-origin:50% 0;will-change:transform;cursor:inherit}",
+  ".pl-track{position:absolute;inset:0;--pl-cw:max(132px,min(var(--pl-max-cw),31cqw,78cqh));--pl-y0:clamp(16px,8cqh,28px)}",
+  "@container (max-width:639px){.pl-track{--pl-cw:max(132px,min(var(--pl-max-cw),58cqw,78cqh))}}",
+  ".pl-string{position:absolute;left:0;top:var(--pl-y0);width:100%;height:var(--pl-sag);pointer-events:none;overflow:visible}",
+  ".pl-card{--pl-x:calc(50cqw + var(--pl-distance)*var(--pl-cw)*1.12);--pl-left:calc(var(--pl-x) - .5*var(--pl-cw));position:absolute;left:0;top:0;width:var(--pl-cw);transform:translate(var(--pl-left),calc(var(--pl-y0) + var(--pl-sag) - 6px));transform-origin:50% 0;will-change:transform;cursor:inherit}",
+  "@supports (opacity:calc(1px / 1px)){.pl-card{--pl-t:clamp(0,var(--pl-x) / 100cqw,1);transform:translate(var(--pl-left),calc(var(--pl-y0) + 4*var(--pl-sag)*var(--pl-t)*(1 - var(--pl-t)) - 6px))}}",
   ".pl-print{margin-top:10px;background:#fbfaf7;padding:10px 10px 0;box-shadow:0 1px 2px rgba(0,0,0,.12),0 18px 30px -16px rgba(0,0,0,.4);transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .5s ease}",
   ".pl-card[data-on='0'] .pl-print{transform:scale(.9);filter:saturate(.7) brightness(.96)}",
   ".pl-shot{position:relative;aspect-ratio:1;overflow:hidden;background:#d9d5cc}",
@@ -287,7 +294,6 @@ export default function PolaroidLineCarousel({
   const [dragging, setDragging] = React.useState(false)
   const [size, setSize] = React.useState({ w: 1200, h: 800, cw: cardWidth })
   const rootRef = React.useRef(null as HTMLDivElement | null)
-  const pathRef = React.useRef(null as SVGPathElement | null)
   const cards = React.useRef([] as (HTMLDivElement | null)[])
   const sim = React.useRef({ off: 0, vel: 0, target: 0, a: [] as number[], w: [] as number[] })
   const drag = React.useRef(null as null | { x: number; y: number; off: number; lx: number; lt: number; v: number; moved: boolean })
@@ -305,14 +311,16 @@ export default function PolaroidLineCarousel({
     [n, spacing],
   )
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const root = rootRef.current
     if (!root) return
-    const ro = new ResizeObserver(() => {
+    const measure = () => {
       const r = root.getBoundingClientRect()
-      const cw = Math.round(Math.max(132, Math.min(cardWidth, r.width * (r.width < 640 ? 0.58 : 0.31), r.height * 0.78)))
+      const cw = Math.max(132, Math.min(cardWidth, r.width * (r.width < 640 ? 0.58 : 0.31), r.height * 0.78))
       setSize({ w: r.width, h: r.height, cw })
-    })
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
     ro.observe(root)
     return () => ro.disconnect()
   }, [cardWidth])
@@ -384,7 +392,6 @@ export default function PolaroidLineCarousel({
         el.style.transform = "translate(" + (x - cw / 2).toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + a.toFixed(4) + "rad)"
         el.style.zIndex = String(i === near ? n + 1 : n - Math.round(Math.abs(relative) / spacing))
       }
-      pathRef.current?.setAttribute("d", "M0 " + y0 + " Q" + w / 2 + " " + (y0 + 2 * o.sag) + " " + w + " " + y0)
       if (near !== activeRef.current) {
         activeRef.current = near
         setActive(near)
@@ -480,7 +487,8 @@ export default function PolaroidLineCarousel({
         ["--pl-ink" as string]: ink,
         ["--pl-muted" as string]: "color-mix(in srgb, var(--pl-ink) 55%, transparent)",
         ["--pl-line" as string]: "color-mix(in srgb, var(--pl-ink) 18%, transparent)",
-        ["--pl-cw" as string]: size.cw + "px",
+        ["--pl-max-cw" as string]: cardWidth + "px",
+        ["--pl-sag" as string]: sag + "px",
         ...style,
       }}
       data-drag={dragging ? "1" : "0"}
@@ -500,13 +508,15 @@ export default function PolaroidLineCarousel({
     >
       <style>{PL_CSS}</style>
       <div className="pl-track">
-        <svg className="pl-string" aria-hidden="true">
-          <path ref={pathRef} fill="none" stroke={string} strokeWidth="1.5" strokeLinecap="round" />
+        <svg className="pl-string" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 0 Q50 200 100 0" fill="none" stroke={string} strokeWidth="1.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
         {slides.map((sl, i) => (
-          <div key={i} className="pl-card" data-i={i} data-on={i === active ? "1" : "0"} ref={(el) => void (cards.current[i] = el)} aria-hidden={i === active ? undefined : true}>
+          <div key={i} className="pl-card" style={{ '--pl-distance': wrap(i + n / 2, n) - n / 2 } as React.CSSProperties}
+            data-i={i} data-on={i === active ? "1" : "0"} ref={(el) => void (cards.current[i] = el)} aria-hidden={i === active ? undefined : true}>
             <div className="pl-print">
-              <div className="pl-shot">{srcs[i] ? <img src={srcs[i]} alt={sl.alt || sl.title || ""} draggable={false} /> : null}</div>
+              <div className="pl-shot">{srcs[i] ? <img src={srcs[i]} alt={sl.alt ?? sl.title ?? ""} draggable={false}
+                loading="lazy" decoding={sl.decoding} srcSet={sl.srcSet} sizes={sl.sizes} width={sl.width} height={sl.height} /> : null}</div>
               <div className="pl-note">{sl.title || ""}</div>
             </div>
             <div className="pl-peg" />
@@ -515,7 +525,7 @@ export default function PolaroidLineCarousel({
       </div>
       <div className="pl-bar">
         <div className="pl-cap" key={active} aria-hidden="true">
-          {s.title ? <span className="pl-title">{s.title}</span> : null}
+          {s.title !== undefined ? <span className="pl-title">{s.title}</span> : null}
           {s.caption ? <span className="pl-sub">{s.caption}</span> : null}
         </div>
         <button type="button" className="pl-btn" aria-label={previousLabel} onClick={() => step(-1)}>

@@ -251,6 +251,10 @@ html:has(#smokers-site[data-motion=off]) {
     box-shadow: 0 0 26px #ff6b0033
 }
 
+#smokers-site:is([data-mode=blog], [data-mode=contact]) .ss-primary {
+    color: #fff
+}
+
 #smokers-site .ss-cream-button {
     background: var(--cream);
     color: var(--dark)
@@ -5604,6 +5608,10 @@ html:has(#smokers-site) {
         color: #f6ead8
     }
 
+    #smokers-site#smokers-site[data-mode=flavour] .ss-header .ss-menu-toggle {
+        color: #2a160b
+    }
+
     #smokers-site[data-mode=profesional] .ss-b2b-hero:not(.ss-method-open) {
         height: calc(100svh - 72px);
         min-height: 500px
@@ -5803,7 +5811,6 @@ html:has(#smokers-site) {
 
     #smokers-site#smokers-site .ss-flat-eyebrow,
     #smokers-site#smokers-site .dsh-eyebrow,
-    #smokers-site#smokers-site .ss-chicken-kicker,
     #smokers-site#smokers-site .ss-b2b-taglines p {
         font-size: 14px
     }
@@ -5811,6 +5818,8 @@ html:has(#smokers-site) {
 
 /* Compact, readable phone layouts and the scroll-driven gallery. */
 #smokers-site .ss-mobile-spaces {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 4px;
@@ -5818,6 +5827,30 @@ html:has(#smokers-site) {
     margin-bottom: 12px;
     background: #e9d9c8;
     border-radius: 999px
+}
+
+#smokers-site .ss-mobile-spaces::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 12px) / 2);
+    border-radius: 999px;
+    background: #9e3c09;
+    box-shadow: 0 3px 10px #4b210b30;
+    opacity: 1;
+    transform: translateX(0);
+    transition: transform .24s ease, opacity .18s ease
+}
+
+#smokers-site .ss-mobile-spaces[data-active=home]::before {
+    transform: translateX(calc(100% + 4px))
+}
+
+#smokers-site .ss-mobile-spaces[data-active=none]::before {
+    opacity: 0
 }
 
 #smokers-site .ss-mobile-spaces a {
@@ -5832,11 +5865,16 @@ html:has(#smokers-site) {
     text-align: center
 }
 
-#smokers-site .ss-mobile-spaces a[aria-current] {
-    background: #9e3c09;
-    color: white;
-    box-shadow: 0 3px 10px #4b210b30
+#smokers-site .ss-mobile-spaces[data-active=professional] a:first-child,
+#smokers-site .ss-mobile-spaces[data-active=home] a:last-child {
+    color: white
 }
+
+@media (prefers-reduced-motion: reduce) {
+    #smokers-site .ss-mobile-spaces::before { transition: none }
+}
+
+#smokers-site[data-motion=off] .ss-mobile-spaces::before { transition: none }
 
 #smokers-site .ss-contact-page .ss-primary {
     color: #fff;
@@ -6093,13 +6131,6 @@ html:has(#smokers-site) {
         aspect-ratio: 1
     }
 
-    #smokers-site[data-mode=profesional] .ss-chicken-plate {
-        width: min(60vw, 260px)
-    }
-
-    #smokers-site[data-mode=profesional] .ss-chicken-composition {
-        gap: 40px
-    }
 }
 
 /* The same language controls in both audience menus. */
@@ -6487,8 +6518,10 @@ html:has(#smokers-site) {
         box-shadow: 0 8px 24px #2a160b18;
         -webkit-backdrop-filter: blur(18px) saturate(150%);
         backdrop-filter: blur(18px) saturate(150%);
-        transform: translateY(0);
-        transition: transform .28s ease
+        transform: translate3d(0, 0, 0);
+        will-change: transform;
+        backface-visibility: hidden;
+        transition: transform .48s cubic-bezier(.22, 1, .36, 1)
     }
 
     #smokers-site#smokers-site[data-mode=casa] .ss-header.ss-phone-floating {
@@ -6497,7 +6530,7 @@ html:has(#smokers-site) {
     }
 
     #smokers-site#smokers-site .ss-header.ss-phone-floating.ss-phone-hidden {
-        transform: translateY(-110%)
+        transform: translate3d(0, -110%, 0)
     }
 
     #smokers-site#smokers-site .ss-phone-floating .ss-flat-brand {
@@ -6679,10 +6712,8 @@ html:has(#smokers-site) {
 }
 
 #smokers-site .ss-method-about {
-    display: grid;
-    grid-template-columns: 1.08fr .92fr;
-    gap: 6.5%;
-    align-items: start
+    display: block;
+    max-width: 850px
 }
 
 #smokers-site .ss-method-about blockquote {
@@ -7214,8 +7245,8 @@ html:has(#smokers-site) {
 
 #smokers-site .ss-reheat-sub {
     margin: 0;
-    padding-left: clamp(18px, 2.2vw, 28px);
-    border-left: 1px solid rgba(247, 237, 226, .36);
+    padding-left: 0;
+    border-left: 0;
     font: italic 400 clamp(14px, 1.25vw, 18px)/1.45 Georgia, 'Times New Roman', serif;
     color: #efe1d1
 }
@@ -7565,7 +7596,7 @@ html:has(#smokers-site) {
 
     #smokers-site .ss-reheat-sub {
         font-size: 14px;
-        padding-left: 14px
+        padding-left: 0
     }
 
     #smokers-site .ss-method-step-title {
@@ -7815,4 +7846,140 @@ html:has(#smokers-site) {
         justify-content: flex-end;
         margin-left: 0
     }
+}
+
+/* Phone refinements shared by the static site and WordPress theme. */
+#smokers-site#smokers-site .ss-footer-bottom > :is(span, a) { margin-block: 0; align-self: center }
+#smokers-site#smokers-site .ss-footer-bottom > a:not(.ss-kreo-credit) { margin: 0 }
+@supports not (grid-template-rows: subgrid) {
+    #smokers-site .ss-chicken-dish { display: flex; flex-direction: column }
+    #smokers-site .ss-chicken-copy { display: flex; flex: 1; flex-direction: column }
+    #smokers-site .ss-chicken-facts { margin-top: auto; padding-top: 20px }
+}
+@media (hover: none) {
+    #smokers-site { -webkit-tap-highlight-color: transparent }
+    #smokers-site .ss-method-ledger-item:hover { background: linear-gradient(180deg, rgba(255,255,255,.015), transparent) }
+    #smokers-site .ss-method-triptych-item:hover { border-top-color: rgba(229,162,100,.28); background: linear-gradient(180deg, rgba(255,91,0,.04), transparent 70%) }
+    #smokers-site .ss-method-step:hover .ss-method-orb { transform: none }
+}
+@media (max-width: 639px) {
+    #smokers-site#smokers-site .ss-footer-bottom { gap: 12px 20px; align-items: center }
+    #smokers-site#smokers-site .ss-footer-bottom a.ss-kreo-credit { flex-basis: 100%; margin-top: 8px }
+    #smokers-site#smokers-site .ss-method-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px }
+    #smokers-site#smokers-site .ss-method-actions .ss-button { width: 100%; min-width: 0; min-height: 44px; padding: 10px 8px; font-size: clamp(11px, 3vw, 14px); line-height: 1.2; justify-content: center; text-align: center }
+    #smokers-site#smokers-site .ss-header.ss-phone-floating { height: var(--phone-header-height, 76px); min-height: var(--phone-header-height, 76px) }
+    #smokers-site#smokers-site .ss-phone-floating .ss-flat-brand { left: var(--phone-brand-center, 50%) }
+    #smokers-site#smokers-site .ss-phone-floating .ss-flat-brand :is(.ss-logo, .ss-logo-art) { width: var(--phone-logo-width, 200px) }
+    #smokers-site#smokers-site .ss-phone-floating > .ss-menu-toggle { right: var(--phone-toggle-right, 12px) }
+    #smokers-site .ss-method-ledger { gap: 12px; border: 0 }
+    #smokers-site .ss-method-ledger-item { padding: 20px; border: 1px solid rgba(229,162,100,.16); border-radius: 12px }
+    #smokers-site .ss-method-ledger-item strong { margin-bottom: 10px }
+    #smokers-site .ss-header .ss-menu-toggle > span,
+    #smokers-site .ss-header .ss-menu-toggle::after { transition: transform .22s ease, opacity .22s ease }
+    #smokers-site .ss-header .ss-menu-toggle[aria-expanded=true] > span:first-child { transform: translateY(8px) rotate(45deg) }
+    #smokers-site .ss-header .ss-menu-toggle[aria-expanded=true] > span:nth-child(2) { opacity: 0 }
+    #smokers-site .ss-header .ss-menu-toggle[aria-expanded=true]::after { transform: translateY(-8px) rotate(-45deg) }
+}
+@media (prefers-reduced-motion: reduce) {
+    #smokers-site .ss-header .ss-menu-toggle > span,
+    #smokers-site .ss-header .ss-menu-toggle::after { transition: none }
+}
+#smokers-site .ss-arrow-ne { display: inline-block; width: 16px; height: 16px; flex: none; vertical-align: -.1em; color: currentColor }
+#smokers-site#smokers-site .ss-footer-bottom > :is(span, a:not(.ss-kreo-credit)) { font-size: 12px; line-height: 1.4 }
+
+/* Compact floating bar and aligned phone layouts. */
+@media (max-width: 639px) {
+    #smokers-site#smokers-site .ss-header.ss-phone-floating {
+        height: max(48px, calc(var(--phone-header-height, 76px) * .7));
+        min-height: max(48px, calc(var(--phone-header-height, 76px) * .7));
+        padding-block: 0
+    }
+    #smokers-site#smokers-site .ss-header.ss-phone-floating .ss-mobile-nav { top: 100% }
+    #smokers-site#smokers-site[data-mode=profesional] .ss-header.ss-phone-floating .ss-flat-brand { left: 50% }
+    #smokers-site#smokers-site[data-mode=profesional] .ss-header.ss-phone-floating .ss-flat-brand :is(.ss-logo, .ss-logo-art) {
+        width: clamp(155px, 40vw, 210px);
+        aspect-ratio: 1680 / 386
+    }
+    #smokers-site#smokers-site[data-mode=profesional] .ss-header.ss-phone-floating .ss-logo-symbol { width: 23% }
+    #smokers-site#smokers-site[data-mode=profesional] .ss-header.ss-phone-floating .ss-logo-word { display: block }
+    #smokers-site .ss-phone-return-preview { opacity: 0; pointer-events: none; transition: opacity .4s ease }
+    #smokers-site .ss-phone-return-preview.ss-phone-return-visible { opacity: 1 }
+    #smokers-site[data-mode=profesional] .ss-b2b-process-link svg {
+        position: absolute;
+        right: calc(100% + 12px);
+        top: 50%;
+        transform: translateY(-50%)
+    }
+    #smokers-site#smokers-site:is([data-mode=casa], [data-mode=flavour]) .ss-reference-order .ss-delivery-list {
+        grid-template-rows: repeat(2, 1fr) auto
+    }
+    #smokers-site#smokers-site:is([data-mode=casa], [data-mode=flavour]) .ss-reference-order .ss-provider-copy {
+        align-self: center;
+        display: grid;
+        align-content: start;
+        grid-template-rows: auto auto;
+        gap: 6px
+    }
+    #smokers-site#smokers-site:is([data-mode=casa], [data-mode=flavour]) .ss-reference-order .ss-provider-title {
+        align-self: start;
+        font-size: clamp(13px, 3.7vw, 15px);
+        line-height: 1.2;
+        white-space: nowrap
+    }
+    #smokers-site#smokers-site:is([data-mode=casa], [data-mode=flavour]) .ss-reference-order .ss-provider-description { margin: 0; min-height: 2.8em }
+}
+@media (max-width: 350px) {
+    #smokers-site#smokers-site:is([data-mode=casa], [data-mode=flavour]) .ss-reference-order .ss-delivery-card { grid-template-columns: 56px minmax(0, 1fr) 28px; gap: 10px }
+    #smokers-site#smokers-site:is([data-mode=casa], [data-mode=flavour]) .ss-reference-order .ss-provider-logo { width: 56px }
+    #smokers-site#smokers-site:is([data-mode=casa], [data-mode=flavour]) .ss-reference-order .ss-provider-arrow { width: 28px; height: 28px }
+}
+/* Local review: clear locations, compact footer and delivery selector. */
+#smokers-site .ss-location-title{font:700 15px/1.3 var(--ui);letter-spacing:.12em;text-transform:uppercase;margin:28px 0 0;color:#fff4e7}
+#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-reference-order{isolation:isolate}
+#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-reference-order:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(14,6,2,.86),rgba(14,6,2,.62))}
+#smokers-site#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-faq{height:auto;min-height:0;padding-block:64px}
+#smokers-site .ss-order-dialog{border:1px solid #cba582;border-radius:20px;background:#fff8ef;color:#29170e;padding:32px;width:min(90vw,400px);box-shadow:0 20px 60px #0008}
+#smokers-site .ss-order-dialog::backdrop{background:#100802b3}
+#smokers-site .ss-order-dialog h2{font:700 24px/1.2 Georgia,serif;margin:0 24px 24px 0}
+#smokers-site .ss-order-dialog-links{display:grid;gap:12px}
+#smokers-site .ss-order-dialog-links a{color:white;min-height:48px;font-size:15px}
+#smokers-site .ss-order-close{position:absolute;top:12px;right:16px;font-size:28px;background:transparent;border:0;color:inherit;cursor:pointer}
+#smokers-site .dsh-mobile-count{display:none}
+@media(max-width:639px){#smokers-site .dsh-strip{width:190px;align-items:center}#smokers-site .dsh-mobile-count{display:block;white-space:nowrap;font:700 14px/1 var(--body);color:#402416}#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-reference-order:before{background:rgba(14,6,2,.72)}}
+/* Locations as a horizontal route, sized to remain legible on phones. */
+#smokers-site#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-reference-order .ss-order-steps {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.5vw,24px);
+    margin:18px 0 0;padding:0;border:0;text-align:left;list-style:none
+}
+#smokers-site#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-order-steps li {
+    display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0
+}
+#smokers-site#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-order-step-head {
+    display:flex;flex-direction:row;align-items:center;gap:7px;border-bottom:1px solid #db8e5480;padding:0 0 10px
+}
+#smokers-site#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-order-step-head svg {width:25px;height:25px;color:#ff7b34}
+#smokers-site#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-order-step-head span {font:700 13px/1 var(--ui);color:#e5a264}
+#smokers-site#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-order-steps h3 {font:700 clamp(14px,1.2vw,18px)/1.25 var(--body);color:#fff4e7;overflow-wrap:normal}
+#smokers-site#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-order-steps p {font:400 clamp(12px,.95vw,14px)/1.45 var(--body);color:#f0ddcb;overflow-wrap:break-word}
+#smokers-site .ss-order-dialog-links a.ss-order-choice {display:flex;align-items:center;justify-content:flex-start;gap:14px;min-height:64px;padding:9px 14px;border:1px solid #e1cbb7;border-radius:13px;background:#fff;color:#2a160b;font:700 15px/1.25 var(--body);text-align:left;text-decoration:none}
+#smokers-site .ss-order-choice-logo {display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:11px;overflow:hidden}
+#smokers-site .ss-order-logo-glovo {background:#ffc600}
+#smokers-site .ss-order-logo-glovo img {width:45px;height:auto}
+#smokers-site .ss-order-logo-uber {background:#36d744;color:#071c0a;font:500 15px/.9 Arial,sans-serif;letter-spacing:-.06em}
+#smokers-site .ss-order-choice:focus-visible {outline:3px solid #d85a16;outline-offset:3px}
+@media(max-width:639px){
+ #smokers-site#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-reference-order .ss-order-steps {gap:10px;margin:18px 0 0}
+ #smokers-site#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-order-steps li {gap:7px}
+ #smokers-site#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-order-steps h3 {font-size:clamp(13px,3.5vw,15px);line-height:1.25}
+ #smokers-site#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-order-steps p {font-size:12px;line-height:1.4}
+ #smokers-site#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-order-copy h2 {translate:none}
+}
+/* Keep the ordering headline together, including its accented word. */
+#smokers-site#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-order-copy h2 {
+    white-space: nowrap;
+    font-size: clamp(26px, 3.1vw, 46px);
+    line-height: 1.08
+}
+@media(max-width:700px){
+ #smokers-site#smokers-site:is([data-mode=casa],[data-mode=flavour]) .ss-order-copy h2 {font-size:clamp(23px, 7.4vw, 44px)}
 }

@@ -8,9 +8,18 @@
  */
 defined('ABSPATH') || exit;
 define('SMOKERS_CONTENT_DIR', __DIR__);
+function smokers_data_dir() {
+    $base = __DIR__.'/data';
+    $host = wp_parse_url(home_url('/'), PHP_URL_HOST);
+    return in_array($host, ['127.0.0.1', 'localhost', '[::1]'], true) && is_file($base.'/local/index.json')
+        ? $base.'/local' : $base;
+}
 function smokers_manifest() {
     static $manifest;
-    if (!$manifest) $manifest = json_decode(file_get_contents(__DIR__ . '/data/'.(file_exists(__DIR__.'/data/index.json')?'index.json':'manifest.json')), true);
+    if (!$manifest) {
+        $dir = smokers_data_dir();
+        $manifest = json_decode(file_get_contents($dir.'/'.(is_file($dir.'/index.json')?'index.json':'manifest.json')), true);
+    }
     return $manifest;
 }
 function smokers_settings() { return get_option('smokers_content', []); }
@@ -37,7 +46,7 @@ function smokers_media($name) {
 function smokers_asset_base(){static $base;return $base??=get_template_directory_uri().'/dist/assets/';}
 function smokers_revision(){static $revision;return $revision??=hash('sha256',wp_json_encode([smokers_settings(),smokers_manifest()['build']??'1',get_option('smokers_media_revision','0'),get_option('smokers_pro_dishes_rev','0'),home_url('/'),get_template_directory_uri()]));}
 function smokers_page_template($page){
-    if(isset($page['htmlFile']))$page['html']=file_get_contents(__DIR__.'/data/'.$page['htmlFile']);
+    if(isset($page['htmlFile']))$page['html']=file_get_contents(smokers_data_dir().'/'.$page['htmlFile']);
     return $page;
 }
 function smokers_tokens($source, $lang) {
@@ -168,6 +177,7 @@ add_action('manage_post_posts_custom_column',function($col,$id){if($col==='smoke
 add_action('save_post_post',function($id){if(wp_is_post_revision($id)||!current_user_can('edit_post',$id)||!wp_verify_nonce($_POST['smokers_language_nonce']??'','smokers_language'))return;$lang=sanitize_key($_POST['smokers_language']??'es');if(in_array($lang,['es','ca','en'],true))update_post_meta($id,'_smokers_language',$lang);});
 require_once __DIR__.'/history.php';
 require_once __DIR__.'/dishes.php';
+require_once __DIR__.'/allergen-preview.php';
 require_once __DIR__.'/media.php';
 require_once __DIR__.'/frontend.php';
 require_once __DIR__.'/mail.php';

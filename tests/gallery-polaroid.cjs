@@ -4,14 +4,28 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  fs.mkdirSync('output/qa',{recursive:true});
  for(const width of [390,768,1440]){
   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'}),errors=[];page.on('pageerror',error=>errors.push(error.message));
+  page.on('console',message=>{if(message.type()==='error'&&message.text().includes('React error'))errors.push(message.text())});
+  let releaseGallery;
+  const gate=new Promise(resolve=>{releaseGallery=resolve});
+  await page.route('**/gallery-carousel.js*',async route=>{await gate;await route.continue()});
   await page.goto(base+'/en/at-home/');
   await page.locator('#ss-gallery').scrollIntoViewIfNeeded();
   await page.locator('.pl-root').waitFor();
+  assert.equal(await page.locator('.ss-gallery-grid').count(),0);
   await page.locator('.pl-shot img').first().evaluate(img=>img.decode());
-  assert.equal(await page.locator('.pl-card').count(),8);
+  assert.equal(await page.locator('.pl-card').count(),6);
+  const carousel=page.locator('.pl-root');
+  const heightBefore=await carousel.evaluate(el=>el.offsetHeight);
+  const center=carousel.locator('.pl-card[data-i="0"]');
+  const cardBefore=await center.boundingBox();
+  releaseGallery();
+  await page.waitForFunction(()=>!!document.querySelector('.pl-card[data-i="0"]')?.style.transform);
+  assert.equal(await carousel.evaluate(el=>el.offsetHeight),heightBefore);
+  const cardAfter=await center.boundingBox();
+  assert(Math.abs(cardAfter.x-cardBefore.x)<1&&Math.abs(cardAfter.y-cardBefore.y)<1,'The center print moved on activation');
   assert.equal(await page.locator('.pl-card[data-on="1"]').getAttribute('data-i'),'0');
   await page.getByRole('button',{name:'Previous photo'}).click();
-  await page.waitForFunction(()=>document.querySelector('.pl-card[data-on="1"]')?.getAttribute('data-i')==='7');
+  await page.waitForFunction(()=>document.querySelector('.pl-card[data-on="1"]')?.getAttribute('data-i')==='5');
   await page.getByRole('button',{name:'Next photo'}).click();
   await page.waitForFunction(()=>document.querySelector('.pl-card[data-on="1"]')?.getAttribute('data-i')==='0');
   await page.getByRole('button',{name:'Next photo'}).click();
@@ -32,6 +46,6 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   }
   await page.close();console.log('PASS gallery and navigation',width);
  }
- const noJS=await browser.newPage({javaScriptEnabled:false});await noJS.goto(base+'/en/at-home/');assert.equal(await noJS.locator('.ss-gallery-grid figure').count(),8);await noJS.close();
+ const noJS=await browser.newPage({javaScriptEnabled:false});await noJS.goto(base+'/en/at-home/');assert.equal(await noJS.locator('.ss-gallery-grid figure').count(),6);assert(await noJS.locator('.ss-gallery-grid').isVisible());await noJS.close();
  await browser.close();console.log('PASS gallery fallback without JavaScript');
 })().catch(error=>{console.error(error);process.exit(1)});

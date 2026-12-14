@@ -45,7 +45,7 @@ window.SMOKERS_ROUTES = {
 
 window.SMOKERS_PRODUCT_SLUGS = {
   "es": [
-    "carrillada-de-cerdo-ahumada",
+    "carrillera-de-cerdo-ahumada",
     "pollo-a-las-especias",
     "pollo-a-las-hierbas",
     "canelones-de-carne",

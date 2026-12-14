@@ -7,7 +7,7 @@
     "legalName": "SMOKERS CAT, S.L.",
     "email": "info@smokers.cat",
     "telephone": "+34624212308",
-    "streetAddress": "Selva 5, local A",
+    "streetAddress": "C/ Selva 5-9, local A",
     "postalCode": "08917",
     "addressLocality": "Badalona",
     "addressRegion": "Barcelona",
@@ -75,7 +75,7 @@
   "productOverrides": {
     "pork": {
       "es": {
-        "description": "Carrillera marinada 12 horas, ahumada 4 horas con leña y cocinada a baja temperatura hasta que se deshace. Ni cuchillo."
+        "description": "Carrillera marinada 12 horas, ahumada 4 horas con leña y cocinada a baja temperatura hasta que se deshace. Sin cuchillo."
       },
       "ca": {
         "description": "Galta marinada 12 hores, fumada 4 hores amb llenya i cuinada a baixa temperatura fins que es desfà. Sense ganivet."

@@ -8,7 +8,7 @@ function Menu({scope,host}:{scope:HTMLElement;host:HTMLElement}){
  const flavour=Number(host.dataset.flavour||0),single=scope.dataset.mode==='flavour'
  const [selected,setSelected]=useState(0)
  const [dishes]=useState(()=>localizedDishes(language).filter((_,i)=>!single||i===flavour).map(d=>({...d,image:window.SMOKERS_ASSETS?.[d.image.split('/').pop()!]||d.image})))
- const order=()=>document.getElementById('ss-pedir')?.scrollIntoView({behavior:scope.dataset.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'})
+ const order=()=>scope.dispatchEvent(new CustomEvent('smokers:order'))
  return <DishOrbitCarousel dishes={dishes} language={language} initialIndex={0} selectedIndex={selected} onChange={setSelected} fontSrc={null} onOrder={order}/>
 }
 window.SMOKERS_MOUNT_ORBIT=(scope:HTMLElement)=>{

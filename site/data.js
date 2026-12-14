@@ -30,7 +30,7 @@ window.SMOKERS_PRODUCTS = [
       "Pork cheek"
     ],
     "descriptions": [
-      "Carrillera marinada 12 horas, ahumada 4 horas con leña y cocinada a baja temperatura hasta que se deshace. Ni cuchillo.",
+      "Carrillera marinada 12 horas, ahumada 4 horas con leña y cocinada a baja temperatura hasta que se deshace. Sin cuchillo.",
       "Galta marinada 12 hores, fumada 4 hores amb llenya i cuinada a baixa temperatura fins que es desfà. Sense ganivet.",
       "Pork cheek marinated 12 hours, smoked 4 hours over wood and slow-cooked until it falls apart. No knife needed."
     ],
@@ -268,6 +268,7 @@ window.SMOKERS_COPY = {
     "catalogue": "Catálogo",
     "order": "Pedir",
     "reheat": "Cómo regenerar",
+    "smokersWay": "El método Smokers",
     "getCatalogue": "Pide el catálogo",
     "delivery": "Pedir a domicilio",
     "viewMenu": "Ver la carta",
@@ -397,7 +398,7 @@ window.SMOKERS_COPY = {
     "selectBusiness": "Selecciona un tipo de negocio.",
     "selectDish": "Selecciona al menos un plato.",
     "hungry": "¿HAMBRE<br>AHORA?",
-    "orderDesc": "Llega cocinado y envasado al vacío. 15 minutos y a la mesa.",
+    "orderDesc": "Del ahumador a tu puerta.",
     "shops": "¿Prefieres tienda? Ver puntos de venta",
     "orderOn": "Pedir en",
     "availability": "Introduce tu dirección y busca Smokers en la app para consultar la disponibilidad.",
@@ -431,18 +432,6 @@ window.SMOKERS_COPY = {
         "Consulta el horario actualizado y la disponibilidad para tu dirección en Glovo o Uber Eats."
       ],
       [
-        "¿Llega ya cocinado?",
-        "Sí, del todo. Solo tienes que calentarlo."
-      ],
-      [
-        "¿Cómo lo caliento?",
-        "Horno, baño maría o microondas, de 10 a 15 minutos según el plato. Sigue siempre las instrucciones de la etiqueta."
-      ],
-      [
-        "¿Cuánto dura?",
-        "Hasta 21 días en la nevera (0–4 °C), sin abrir y desde la producción. Respeta la fecha del envase. También se puede congelar."
-      ],
-      [
         "¿Es todo sin gluten?",
         "La gama de platos ahumados es sin gluten. Consulta la etiqueta o la ficha del producto en la app para conocer los ingredientes y los demás alérgenos."
       ],
@@ -471,7 +460,7 @@ window.SMOKERS_COPY = {
     ],
     "footerLine": "Tierno y ahumado desde 2025.",
     "contact": "Hablemos",
-    "address": "Selva 9 · 08917 Badalona",
+    "address": "C/ Selva 5-9, local A · 08917 Badalona",
     "hours": "Lunes a viernes · 9:00–17:00",
     "visit": "Visitas con cita previa",
     "top": "Volver arriba",
@@ -509,6 +498,7 @@ window.SMOKERS_COPY = {
     "catalogue": "Catàleg",
     "order": "Demanar",
     "reheat": "Com regenerar",
+    "smokersWay": "El mètode Smokers",
     "getCatalogue": "Demana el catàleg",
     "delivery": "Demana a domicili",
     "viewMenu": "Veure la carta",
@@ -638,7 +628,7 @@ window.SMOKERS_COPY = {
     "selectBusiness": "Selecciona un tipus de negoci.",
     "selectDish": "Selecciona almenys un plat.",
     "hungry": "GANA<br>ARA?",
-    "orderDesc": "Arriba cuinat i envasat al buit. 15 minuts i a taula.",
+    "orderDesc": "Del fumador a la teva porta.",
     "shops": "Prefereixes botiga? Veure punts de venda",
     "orderOn": "Demanar a",
     "availability": "Introdueix la teva adreça i busca Smokers a l’app per consultar la disponibilitat.",
@@ -672,18 +662,6 @@ window.SMOKERS_COPY = {
         "Consulta l’horari actualitzat i la disponibilitat per a la teva adreça a Glovo o Uber Eats."
       ],
       [
-        "Arriba ja cuinat?",
-        "Sí, del tot. Només cal escalfar-lo."
-      ],
-      [
-        "Com l’escalfo?",
-        "Forn, bany maria o microones, de 10 a 15 minuts segons el plat. Segueix sempre les instruccions de l’etiqueta."
-      ],
-      [
-        "Quant dura?",
-        "Fins a 21 dies a la nevera (0–4 °C), sense obrir i des de la producció. Respecta la data de l’envàs. També es pot congelar."
-      ],
-      [
         "Tot és sense gluten?",
         "La gamma de plats fumats és sense gluten. Consulta l’etiqueta o la fitxa del producte a l’app per conèixer els ingredients i els altres al·lèrgens."
       ],
@@ -712,7 +690,7 @@ window.SMOKERS_COPY = {
     ],
     "footerLine": "Tendre i fumat des del 2025.",
     "contact": "Parlem",
-    "address": "Selva 9 · 08917 Badalona",
+    "address": "C/ Selva 5-9, local A · 08917 Badalona",
     "hours": "Dilluns a divendres · 9:00–17:00",
     "visit": "Visites amb cita prèvia",
     "top": "Tornar amunt",
@@ -750,6 +728,7 @@ window.SMOKERS_COPY = {
     "catalogue": "Catalogue",
     "order": "Order",
     "reheat": "How to reheat",
+    "smokersWay": "The Smokers Way",
     "getCatalogue": "Get the catalogue",
     "delivery": "Order delivery",
     "viewMenu": "See the menu",
@@ -879,7 +858,7 @@ window.SMOKERS_COPY = {
     "selectBusiness": "Select a business type.",
     "selectDish": "Select at least one dish.",
     "hungry": "HUNGRY<br>NOW?",
-    "orderDesc": "It arrives cooked and vacuum-packed. 15 minutes and it’s on the table.",
+    "orderDesc": "From the smoker to your door.",
     "shops": "Prefer a shop? Find stockists",
     "orderOn": "Order on",
     "availability": "Enter your address and search for Smokers in the app to check availability.",
@@ -913,18 +892,6 @@ window.SMOKERS_COPY = {
         "Check the current hours and availability for your address on Glovo or Uber Eats."
       ],
       [
-        "Is it already cooked?",
-        "Yes, fully. You only need to reheat it."
-      ],
-      [
-        "How do I reheat it?",
-        "Oven, water bath or microwave, 10 to 15 minutes depending on the dish. Always follow the label instructions."
-      ],
-      [
-        "How long does it keep?",
-        "Up to 21 days in the fridge (0–4 °C), unopened and from production. Follow the date on the pack. Suitable for freezing."
-      ],
-      [
         "Is everything gluten-free?",
         "Our smoked dish range is gluten-free. Check the label or product listing in the app for ingredients and other allergens."
       ],
@@ -953,7 +920,7 @@ window.SMOKERS_COPY = {
     ],
     "footerLine": "Tender and smoked since 2025.",
     "contact": "Let’s talk",
-    "address": "Selva 9 · 08917 Badalona",
+    "address": "C/ Selva 5-9, local A · 08917 Badalona",
     "hours": "Monday to Friday · 9:00–17:00",
     "visit": "Visits by appointment",
     "top": "Back to top",

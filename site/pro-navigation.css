@@ -65,15 +65,15 @@ html[data-ss-pro-loading]{overflow:hidden}
 #smokers-site .ss-flat-header .ss-flat-spaces>a:first-child:after{width:1px;height:20px;flex:none;background:#fa410a88}
 
 /* Reference film: centered emblem, wordmark, then the brand line. */
-.ss-pro-preloader{background:#f1ece6;transition:opacity .6s ease,visibility .6s;clip-path:none}
+.ss-pro-preloader{background:#f1ece6;transition:opacity .25s ease,visibility .25s;clip-path:none}
 .ss-pro-preloader:before{display:none}
 .ss-pro-preloader-inner{width:min(440px,72vw);display:flex;flex-direction:column;align-items:center}
 .ss-pro-cinema-logo{order:0}
-.ss-pro-cinema-symbol{animation:ss-pro-reference-symbol 1.6s cubic-bezier(.22,.7,.2,1) both}
-.ss-pro-cinema-word{animation:ss-pro-reference-word .7s 1.15s ease-out both}
-.ss-pro-load-line{order:1;width:26px;height:1px;margin:22px auto 0;background:#f85a25;animation:ss-pro-reference-caption .5s 2s both}
+.ss-pro-cinema-symbol{animation:ss-pro-reference-symbol .42s cubic-bezier(.22,.7,.2,1) both}
+.ss-pro-cinema-word{animation:ss-pro-reference-word .24s .28s ease-out both}
+.ss-pro-load-line{order:1;width:26px;height:1px;margin:14px auto 0;background:#f85a25;animation:ss-pro-reference-caption .2s .5s both}
 .ss-pro-load-line:after{display:none}
-.ss-pro-preloader-inner p{order:2;margin:14px 0 0;font:700 clamp(8px,.65vw,10px)/1.5 Archivo,Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#211b17;animation:ss-pro-reference-caption .6s 2.5s both}
+.ss-pro-preloader-inner p{order:2;margin:10px 0 0;font:700 clamp(8px,.65vw,10px)/1.5 Archivo,Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;text-wrap:balance;color:#211b17;animation:ss-pro-reference-caption .22s .58s both}
 .ss-pro-preloader-inner p span{color:#ee4e1b}
 .ss-pro-load-leave{opacity:0;visibility:hidden;clip-path:none}
 @keyframes ss-pro-reference-symbol{0%{opacity:0;transform:translateX(167%) scale(.35)}35%,65%{opacity:1;transform:translateX(167%) scale(1)}100%{opacity:1;transform:translateX(0) scale(1)}}
